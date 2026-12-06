@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- Page: header, then sidebar + map -->
   <div class="app">
     <header class="header">
       <a class="brand" href="./" aria-label="Atlas of Disasters home">
@@ -48,7 +49,9 @@
     </header>
 
     <main class="workspace">
+      <!-- Sidebar: summary, filters, event list -->
       <aside class="sidebar" aria-label="Filters and event list">
+        <!-- data-tour attributes mark the elements the walkthrough in tour.js points at -->
         <section class="stats" aria-label="Event totals" data-tour="stats">
           <div class="stat">
             <span class="stat-value" id="total-events">—</span>
@@ -111,6 +114,7 @@
           </div>
         </section>
 
+        <!-- The list is filled in by app.js -->
         <section class="panel panel-list" data-tour="list">
           <div class="panel-head">
             <h2>Recent events</h2>
@@ -122,10 +126,12 @@
         </section>
 
         <footer class="sidebar-foot">
-          Data supplied by USGS and NASA EONET. Atlas of Disasters is not an emergency warning service.
+          <p>Data supplied by USGS and NASA EONET. Atlas of Disasters is not an emergency warning service.</p>
+          <p class="credit">Made by Samartha S<br />&copy; 2026 Samartha S. All rights reserved.</p>
         </footer>
       </aside>
 
+      <!-- Map -->
       <section class="map-panel" aria-label="World map of events">
         <div class="map-bar">
           <span class="map-title">World map</span>
@@ -138,18 +144,19 @@
           <div id="map" role="application" aria-label="Interactive map. Use mouse or touch to pan and zoom."></div>
           <div class="legend" aria-label="Map legend" data-tour="legend">
             <h3>Legend</h3>
-            <div class="legend-item"><span class="swatch" style="background:#b4532a"></span>Earthquake</div>
-            <div class="legend-item"><span class="swatch" style="background:#c2462f"></span>Wildfire</div>
-            <div class="legend-item"><span class="swatch" style="background:#3b6ea8"></span>Storm</div>
-            <div class="legend-item"><span class="swatch" style="background:#7a5aa6"></span>Other</div>
+            <div id="legend-items"></div>
             <p class="legend-note">Earthquake markers scale with magnitude.</p>
           </div>
         </div>
+        <!-- Explains why some regions look busier than others -->
+        <p class="map-note"><strong>Coverage note:</strong> The data is global, but reporting is uneven. The US appears busier because it has dense seismic monitoring (USGS) and many US wildfire and storm sources (NASA EONET). Set the minimum magnitude to 4.5 for a more even view of earthquakes worldwide.</p>
       </section>
     </main>
 
+    <!-- Short error/info messages appear here -->
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </div>
+  <!-- Leaflet and its cluster plugin first, then our own scripts -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <script src="app.js"></script>
