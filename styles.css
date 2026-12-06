@@ -36,7 +36,7 @@ h1, h2, h3, p { margin: 0; }
 
 .app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
 
-/* Header */
+/* ---------- Header ---------- */
 .header {
   flex: 0 0 var(--header-h);
   display: flex; align-items: center; justify-content: space-between;
@@ -67,7 +67,7 @@ h1, h2, h3, p { margin: 0; }
 .btn-small { height: 30px; padding: 0 11px; font-size: 12px; }
 .btn.is-loading svg { animation: spin .9s linear infinite; }
 
-/* Layout */
+/* ---------- Page layout: sidebar on the left, map on the right ---------- */
 .workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: 380px minmax(0, 1fr); }
 
 .sidebar {
@@ -91,7 +91,7 @@ h1, h2, h3, p { margin: 0; }
 .link-btn:hover { text-decoration-color: var(--ink); }
 .count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
-/* Form controls */
+/* ---------- Form controls (checkbox and select are custom-styled) ---------- */
 .field-label { display: block; font-size: 13px; font-weight: 500; margin: 14px 0 7px; }
 .field-label:first-of-type { margin-top: 0; }
 .field-label-row { display: flex; justify-content: space-between; }
@@ -126,7 +126,7 @@ h1, h2, h3, p { margin: 0; }
 .toggle input:checked + .toggle-box::after { opacity: 1; }
 .toggle input:focus-visible + .toggle-box { outline: 2px solid var(--focus); outline-offset: 2px; }
 
-/* Event list */
+/* ---------- Event list ---------- */
 .event-list { display: flex; flex-direction: column; margin: 0 -20px; flex: 1; }
 .event-card {
   width: 100%; text-align: left; background: transparent; border: 0;
@@ -150,7 +150,7 @@ h1, h2, h3, p { margin: 0; }
 
 .sidebar-foot { padding: 14px 20px 18px; font-size: 12px; line-height: 1.5; color: var(--muted); border-top: 1px solid var(--line); background: var(--surface); }
 
-/* Map */
+/* ---------- Map, popups and legend ---------- */
 .map-panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .map-bar { flex: 0 0 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; background: var(--bg); border-bottom: 1px solid var(--line); }
 .map-title { font-family: var(--font-serif); font-size: 18px; font-weight: 500; }
@@ -160,8 +160,10 @@ h1, h2, h3, p { margin: 0; }
 .map-wrap { position: relative; flex: 1; min-height: 0; }
 #map { position: absolute; inset: 0; background: #e8e2d3; z-index: 1; }
 .leaflet-container { font-family: var(--font-sans); background: #e8e2d3; }
+/* Slight warm tint so the blue-grey basemap sits better on the cream page */
 .leaflet-tile-pane { filter: sepia(.28) saturate(.85) brightness(1.01); }
 
+/* Leaflet's own controls need !important to override its default styles */
 .leaflet-bar { border: 1px solid var(--line-strong) !important; box-shadow: none !important; border-radius: 6px !important; overflow: hidden; }
 .leaflet-bar a { background: var(--surface) !important; color: var(--text) !important; border-bottom: 1px solid var(--line) !important; width: 32px !important; height: 32px !important; line-height: 32px !important; }
 .leaflet-bar a:hover { background: var(--surface-2) !important; }
@@ -202,11 +204,16 @@ h1, h2, h3, p { margin: 0; }
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-/* Responsive */
+/* Coverage note under the map */
+.map-note { flex: 0 0 auto; margin: 0; padding: 9px 20px; font-size: 12px; line-height: 1.5; color: var(--muted); background: var(--surface); border-top: 1px solid var(--line); }
+.map-note strong { color: var(--text); font-weight: 600; }
+
+/* ---------- Responsive ---------- */
 @media (max-width: 1000px) {
   .workspace { grid-template-columns: 330px minmax(0, 1fr); }
   .brand-sub, .updated { display: none; }
 }
+/* Phones: map goes first, sidebar stacks underneath */
 @media (max-width: 760px) {
   .app { height: auto; min-height: 100dvh; }
   .header { padding: 0 16px; }
@@ -218,12 +225,13 @@ h1, h2, h3, p { margin: 0; }
   .legend { left: 10px; bottom: 26px; min-width: 0; padding: 9px 11px; }
   .legend-note { display: none; }
   .map-bar { padding: 0 14px; }
+  .map-note { padding: 8px 14px; font-size: 11.5px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 
-/* Guided tour */
+/* ---------- Guided tour ---------- */
 .tour { position: fixed; inset: 0; z-index: 3000; display: none; }
 .tour.is-open { display: block; }
 .tour::before { content: ''; position: absolute; inset: 0; background: rgba(41, 37, 31, .55); }
@@ -252,3 +260,5 @@ h1, h2, h3, p { margin: 0; }
   .header-actions { gap: 10px; }
   #guide-button { padding: 0 10px; }
 }
+
+.sidebar-foot .credit { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--text); }
