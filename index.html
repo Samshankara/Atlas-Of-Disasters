@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5efe3" />
+  <meta name="description" content="Atlas of Disasters maps recent earthquakes and active natural events around the world using public USGS and NASA data." />
+  <title>Atlas of Disasters</title>
+  <link rel="preconnect" href="https://unpkg.com" />
+  <link rel="preconnect" href="https://earthquake.usgs.gov" />
+  <link rel="preconnect" href="https://eonet.gsfc.nasa.gov" />
+  <link rel="preconnect" href="https://basemaps.cartocdn.com" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <a class="brand" href="./" aria-label="Atlas of Disasters home">
+        <svg class="brand-icon" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="1.6" />
+          <ellipse cx="16" cy="16" rx="5.5" ry="13" fill="none" stroke="currentColor" stroke-width="1.6" />
+          <path d="M3.5 16h25M5.5 9.5h21M5.5 22.5h21" fill="none" stroke="currentColor" stroke-width="1.6" />
+        </svg>
+        <span class="brand-text">
+          <span class="brand-name">Atlas of Disasters</span>
+          <span class="brand-sub">Earthquakes and natural events, worldwide</span>
+        </span>
+      </a>
+      <div class="header-actions" data-tour="header">
+        <div class="status" role="status" aria-live="polite">
+          <span class="status-dot" id="status-dot"></span>
+          <span id="status-text">Connecting</span>
+        </div>
+        <button class="btn" id="guide-button" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.2a2.6 2.6 0 1 1 3.6 2.4c-.7.4-1.1.9-1.1 1.7"/><path d="M12 17h.01"/></svg>
+          Guide
+        </button>
+        <button class="btn" id="refresh-button" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg>
+          Refresh
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidebar" aria-label="Filters and event list">
+        <section class="stats" aria-label="Event totals" data-tour="stats">
+          <div class="stat">
+            <span class="stat-value" id="total-events">—</span>
+            <span class="stat-label">Events shown</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value" id="earthquake-count">—</span>
+            <span class="stat-label">Earthquakes</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value" id="other-count">—</span>
+            <span class="stat-label">Other events</span>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Filters</h2>
+            <button id="reset-filters" class="link-btn" type="button">Reset</button>
+          </div>
+
+          <label class="field-label" for="event-type">Category</label>
+          <div class="select-wrap" data-tour="category">
+            <select id="event-type" class="select">
+              <option value="all">All events</option>
+              <option value="earthquakes">Earthquakes</option>
+              <option value="wildfires">Wildfires</option>
+              <option value="severeStorms">Severe storms</option>
+              <option value="volcanoes">Volcanoes</option>
+              <option value="floods">Floods</option>
+              <option value="landslides">Landslides</option>
+              <option value="drought">Drought</option>
+              <option value="tempExtremes">Temperature extremes</option>
+              <option value="dustHaze">Dust and haze</option>
+              <option value="snow">Snow</option>
+              <option value="seaLakeIce">Sea and lake ice</option>
+            </select>
+          </div>
+
+          <label class="field-label field-label-row" for="quake-min">
+            <span>Minimum magnitude</span>
+            <span class="field-value" id="magnitude-value">0.0+</span>
+          </label>
+          <div data-tour="magnitude">
+            <input id="quake-min" class="range" type="range" min="0" max="7" step="0.5" value="0" />
+            <div class="range-scale"><span>0</span><span>3.5</span><span>7+</span></div>
+          </div>
+
+          <div class="toggles" data-tour="sources">
+            <label class="toggle" for="show-earthquakes">
+              <input id="show-earthquakes" type="checkbox" checked />
+              <span class="toggle-box"></span>
+              <span class="toggle-text">USGS earthquakes</span>
+            </label>
+            <label class="toggle" for="show-nasa">
+              <input id="show-nasa" type="checkbox" checked />
+              <span class="toggle-box"></span>
+              <span class="toggle-text">NASA natural events</span>
+            </label>
+          </div>
+        </section>
+
+        <section class="panel panel-list" data-tour="list">
+          <div class="panel-head">
+            <h2>Recent events</h2>
+            <span class="count" id="visible-count">0</span>
+          </div>
+          <div class="event-list" id="event-list" aria-live="polite">
+            <div class="empty"><span class="spinner"></span><span>Loading data…</span></div>
+          </div>
+        </section>
+
+        <footer class="sidebar-foot">
+          Data supplied by USGS and NASA EONET. Atlas of Disasters is not an emergency warning service.
+        </footer>
+      </aside>
+
+      <section class="map-panel" aria-label="World map of events">
+        <div class="map-bar">
+          <span class="map-title">World map</span>
+          <div class="map-bar-right">
+            <span class="updated">Updated <strong id="last-updated">—</strong></span>
+            <button id="fit-world" class="btn btn-small" type="button">Reset view</button>
+          </div>
+        </div>
+        <div class="map-wrap" data-tour="map">
+          <div id="map" role="application" aria-label="Interactive map. Use mouse or touch to pan and zoom."></div>
+          <div class="legend" aria-label="Map legend" data-tour="legend">
+            <h3>Legend</h3>
+            <div class="legend-item"><span class="swatch" style="background:#b4532a"></span>Earthquake</div>
+            <div class="legend-item"><span class="swatch" style="background:#c2462f"></span>Wildfire</div>
+            <div class="legend-item"><span class="swatch" style="background:#3b6ea8"></span>Storm</div>
+            <div class="legend-item"><span class="swatch" style="background:#7a5aa6"></span>Other</div>
+            <p class="legend-note">Earthquake markers scale with magnitude.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="app.js"></script>
+  <script src="tour.js"></script>
+</body>
+</html>
