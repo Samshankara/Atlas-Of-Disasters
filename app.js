@@ -21,18 +21,18 @@ const DATA_SOURCES = {
 // Label and marker colour for each EONET category id. Anything we don't
 // recognise falls back to 'other'.
 const CATEGORY_STYLES = {
-  earthquakes: { label: 'Earthquake', color: '#b4532a' },
-  wildfires: { label: 'Wildfire', color: '#c2462f' },
-  severeStorms: { label: 'Severe storm', color: '#3b6ea8' },
-  volcanoes: { label: 'Volcano', color: '#9c3b2e' },
-  floods: { label: 'Flood', color: '#2f87a3' },
+  earthquakes: { label: 'Earthquake', color: '#7b4b94' },
+  wildfires: { label: 'Wildfire', color: '#dd6a1f' },
+  severeStorms: { label: 'Severe storm', color: '#2f6fb0' },
+  volcanoes: { label: 'Volcano', color: '#7a2230' },
+  floods: { label: 'Flood', color: '#1f9aa8' },
   landslides: { label: 'Landslide', color: '#8c6a47' },
-  drought: { label: 'Drought', color: '#a98a2c' },
-  tempExtremes: { label: 'Temperature extreme', color: '#b8566f' },
-  dustHaze: { label: 'Dust and haze', color: '#9a8458' },
-  snow: { label: 'Snow', color: '#6d97b3' },
-  seaLakeIce: { label: 'Sea and lake ice', color: '#4a93a8' },
-  other: { label: 'Natural event', color: '#7a5aa6' }
+  drought: { label: 'Drought', color: '#c9a227' },
+  tempExtremes: { label: 'Temperature extreme', color: '#c2477a' },
+  dustHaze: { label: 'Dust and haze', color: '#a39363' },
+  snow: { label: 'Snow', color: '#7fb0d6' },
+  seaLakeIce: { label: 'Sea and lake ice', color: '#6c8ea4' },
+  other: { label: 'Other event', color: '#6b6558' }
 };
 
 // The sidebar list is capped so it stays quick to render. The map still
@@ -72,6 +72,7 @@ const elements = {
   refreshButton: $('refresh-button'),
   fitWorld: $('fit-world'),
   resetFilters: $('reset-filters'),
+  legendItems: $('legend-items'),
   toast: $('toast')
 };
 
@@ -205,7 +206,7 @@ function normaliseNasaEvents(collection) {
     return {
       id: `nasa-${properties.id || feature.id}`,
       source: 'NASA EONET',
-      category: properties.categories?.[0]?.id || 'other',
+      category: CATEGORY_STYLES[properties.categories?.[0]?.id] ? properties.categories[0].id : 'other',
       title: properties.title || 'Natural event',
       description: properties.description || '',
       longitude: Number(coordinate[0]),
@@ -280,6 +281,18 @@ function getFilteredEvents() {
   return [...earthquakes, ...nasaEvents].sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
 }
 
+// The legend lists only the event types currently on the map, using the same
+// colours as the markers so the two can't drift apart.
+function renderLegend() {
+  const present = [...new Set(state.visibleEvents.map((e) => e.category))]
+    .map((id) => (CATEGORY_STYLES[id] ? id : 'other'));
+  const ids = [...new Set(present)];
+  elements.legendItems.innerHTML = ids.map((id) => {
+    const style = categoryStyle(id);
+    return `<div class="legend-item"><span class="swatch" style="background:${style.color}"></span>${escapeHTML(style.label)}</div>`;
+  }).join('') || '<div class="legend-item">No events shown</div>';
+}
+
 // Re-run whenever a control changes.
 function applyFilters() {
   state.visibleEvents = getFilteredEvents();
@@ -288,6 +301,7 @@ function applyFilters() {
   }
   renderMap();
   renderEventList();
+  renderLegend();
   updateMetrics();
 }
 
