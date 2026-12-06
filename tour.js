@@ -1,7 +1,15 @@
-/* Guided tour: highlights parts of the interface one at a time. */
+/*
+ * Atlas of Disasters - tour.js
+ * Made by Samartha S
+ *
+ * First-visit walkthrough. Each step dims the page, highlights one element
+ * (found through its data-tour attribute in index.html) and shows a caption.
+ */
 (function () {
+  // Remembers that the visitor has already seen the tour.
   const STORAGE_KEY = 'atlas-tour-complete';
 
+  // A step with no target is shown in the middle of the screen.
   const STEPS = [
     {
       title: 'Welcome to Atlas of Disasters',
@@ -53,6 +61,7 @@
   let active = false;
   let root, spotlight, card, titleEl, textEl, counterEl, backBtn, nextBtn, skipBtn, returnFocus;
 
+  // Creates the overlay once, the first time the tour starts.
   function build() {
     root = document.createElement('div');
     root.className = 'tour';
@@ -87,6 +96,8 @@
     skipBtn.addEventListener('click', finish);
   }
 
+  // localStorage can be blocked (private browsing, strict settings), so
+  // both helpers swallow errors and the tour still works.
   function remember() {
     try { localStorage.setItem(STORAGE_KEY, '1'); } catch (e) { /* storage unavailable */ }
   }
@@ -98,6 +109,7 @@
     return step.target ? document.querySelector(`[data-tour="${step.target}"]`) : null;
   }
 
+  // Show a given step.
   function go(next) {
     index = Math.max(0, Math.min(STEPS.length - 1, next));
     const step = STEPS[index];
@@ -116,6 +128,7 @@
     nextBtn.focus({ preventScroll: true });
   }
 
+  // Moves the spotlight over the target and places the caption card next to it.
   function position(el) {
     if (!active) return;
     const vw = window.innerWidth;
@@ -147,6 +160,7 @@
 
     card.style.transform = 'none';
 
+    // Narrow screens have no room beside the target.
     if (vw <= 760) {
       // Small screens: dock the card to whichever edge is further from the target.
       card.style.left = margin + 'px';
@@ -166,6 +180,8 @@
     const ch = card.offsetHeight;
     let left, top;
 
+    // Try right, left, below, then above. Fall back to inside the target
+    // for big ones like the map.
     if (vw - box.right >= cw + gap + margin) {            // right of target
       left = box.right + gap;
       top = box.top;
@@ -188,6 +204,7 @@
     card.style.top = top + 'px';
   }
 
+  // Keyboard support: Esc closes, arrows move, Tab stays inside the card.
   function onKey(e) {
     if (!active) return;
     if (e.key === 'Escape') { e.preventDefault(); finish(); }
@@ -217,6 +234,7 @@
     go(0);
   }
 
+  // Used for both Finish and Skip.
   function finish() {
     active = false;
     remember();
